@@ -1,0 +1,46 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontmatter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - run: python3 scripts/check-skills.py
+
+  skill-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code under test
+        uses: actions/checkout@v4
+        with:
+          path: target
+      # The scanner must come from the base branch, never from the PR itself,
+      # or a PR could simply edit scan.sh to hide its own findings.
+      - name: Checkout trusted scanner (base branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          path: trusted
+      - name: Scan every skill
+        run: |
+          scanner=trusted/skills/security/skill-audit/scripts/scan.sh
+          [ -f "$scanner" ] || scanner=target/skills/security/skill-audit/scripts/scan.sh  # first commit only
+          allow=trusted/allow.tsv; [ -f "$allow" ] || allow=/dev/null
+          max=0
+          for md in $(find target/skills -name SKILL.md); do
+            r=0; bash "$scanner" -a "$allow" "$(dirname "$md")" || r=$?
+            [ "$r" -gt "$max" ] && max=$r
+          done
+          echo "worst exit: $max (0 clean, 1 REVIEW, 2 BLOCK, 3 scan error)"
+          [ "$max" -ge 2 ] && exit 1
+          [ "$max" -eq 1 ] && echo "::warning::scan.sh found REVIEW hits, triage them in the log"
+          exit 0
