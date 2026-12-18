@@ -12,7 +12,7 @@ jobs:
   frontmatter:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install pyyaml
       - run: python3 scripts/check-skills.py
 
@@ -20,15 +20,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code under test
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: target
       # The scanner must come from the base branch, never from the PR itself,
       # or a PR could simply edit scan.sh to hide its own findings.
+      - name: Pick trusted ref
+        id: ref
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          ref="${BASE:-$BEFORE}"
+          # First push to a branch has before=000..0: nothing older to trust, use this commit.
+          case "$ref" in ""|0000000000000000000000000000000000000000) ref="$SHA";; esac
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - name: Checkout trusted scanner (base branch)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ref: ${{ steps.ref.outputs.ref }}
           path: trusted
       - name: Scan every skill
         run: |
