@@ -1,6 +1,6 @@
 # Skills
 
-Agent skills I use for security work in Claude Code (and any agent that reads `SKILL.md`).
+Agent skills for security work. They follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and other agents that read `SKILL.md`.
 
 | Skill | What it does |
 |---|---|
@@ -9,36 +9,64 @@ Agent skills I use for security work in Claude Code (and any agent that reads `S
 
 ## Install
 
-Pick one per agent. Installing both ways gives you every skill twice.
+Pick **one** method per agent. Installing the same skill twice (e.g. plugin + `npx skills`) makes the agent see it twice.
 
-<details>
-<summary><strong>Claude Code</strong> (plugin, updates itself)</summary>
+### Claude Code (plugin, updates itself)
 
 ```bash
 claude plugin marketplace add fszymaniak/skills
 claude plugin install fszymaniak-skills@fszymaniak
 ```
 
-</details>
+### Any agent: `npx skills` (Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Claude Code and ~75 more)
 
-<details>
-<summary><strong>Any other agent, or editable copies</strong></summary>
+Uses the [`skills` CLI](https://github.com/vercel-labs/skills) (Node.js >= 22.20). It detects installed agents and asks which ones to target.
 
 ```bash
-npx skills@latest add fszymaniak/skills
+npx skills@latest add fszymaniak/skills                 # interactive, current project
+npx skills@latest add fszymaniak/skills -g              # user-wide instead of this project
+npx skills@latest add fszymaniak/skills --skill skill-audit -a codex cursor -y   # non-interactive
+npx skills@latest update                                # pull new versions later
 ```
 
-</details>
+Common `-a` values: `claude-code`, `codex`, `cursor`, `gemini-cli`, `github-copilot`, `opencode`, `windsurf`, `cline`, `amp`. Full list: [supported agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
-<details>
-<summary><strong>Local development</strong> (symlinks, `git pull` updates)</summary>
+### Gemini CLI (native installer)
+
+```bash
+gemini skills install https://github.com/fszymaniak/skills.git --path skills/security
+```
+
+### Manual copy
+
+Every skill is a plain folder with a `SKILL.md`. Copy the whole folder (keep `scripts/`) into the agent's skills directory:
+
+```bash
+git clone --depth 1 https://github.com/fszymaniak/skills /tmp/fs-skills
+mkdir -p ~/.agents/skills                                     # or a path from the table below
+for d in /tmp/fs-skills/skills/*/*/; do cp -R "${d%/}" ~/.agents/skills/; done
+```
+
+`.agents/skills/` is the shared location read by Codex, Cursor, Gemini CLI, GitHub Copilot and OpenCode, so one copy there covers all of them.
+
+| Agent | Project directory | User directory | Docs |
+|---|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` | [link](https://code.claude.com/docs/en/skills) |
+| Codex | `.agents/skills/` | `~/.agents/skills/` | [link](https://developers.openai.com/codex/skills) |
+| Cursor | `.cursor/skills/` or `.agents/skills/` | `~/.cursor/skills/` or `~/.agents/skills/` | [link](https://cursor.com/docs/context/skills) |
+| Gemini CLI | `.gemini/skills/` or `.agents/skills/` | `~/.gemini/skills/` or `~/.agents/skills/` | [link](https://geminicli.com/docs/cli/skills/) |
+| GitHub Copilot | `.github/skills/`, `.claude/skills/` or `.agents/skills/` | `~/.copilot/skills/` or `~/.agents/skills/` | [link](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) |
+| OpenCode | `.opencode/skills/`, `.claude/skills/` or `.agents/skills/` | `~/.config/opencode/skills/`, `~/.claude/skills/` or `~/.agents/skills/` | [link](https://opencode.ai/docs/skills) |
+
+Claude Code is the only one above that does **not** read `.agents/skills/`.
+
+### Local development (symlinks, `git pull` updates)
 
 ```bash
 git clone https://github.com/fszymaniak/skills && cd skills
-./scripts/link-skills.sh
+./scripts/link-skills.sh                    # Claude Code (~/.claude/skills)
+./scripts/link-skills.sh ~/.agents/skills   # Codex, Cursor, Gemini CLI, Copilot, OpenCode
 ```
-
-</details>
 
 ## Layout
 
