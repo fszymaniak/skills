@@ -9,10 +9,10 @@
     {
       "name": "fszymaniak-skills",
       "source": "./",
-      "version": "0.1.0",
-      "description": "Security-focused agent skills: auditing skills/plugins before install, and OWASP A09 security logging.",
+      "version": "0.2.0",
+      "description": "Security-focused agent skills: auditing skills/plugins before install, OWASP A09 security logging, and OWASP A03 vulnerable components.",
       "category": "security",
-      "keywords": ["security", "skills", "owasp", "logging", "audit"]
+      "keywords": ["security", "skills", "owasp", "logging", "audit", "dependencies"]
     }
   ]
 }
