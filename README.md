@@ -11,6 +11,7 @@ Agent skills for security work. They follow the open [Agent Skills](https://agen
 | [xxe-prevention](./skills/security/xxe-prevention/SKILL.md) | Find and fix XML External Entity flaws (OWASP A02:2025, CWE-611) through one hardened XML factory. |
 | [password-storage](./skills/security/password-storage/SKILL.md) | Find and fix plaintext, reversible and weakly hashed user passwords (OWASP A04:2025), including migration of existing records. |
 | [sql-injection-prevention](./skills/security/sql-injection-prevention/SKILL.md) | Find and fix SQL injection (OWASP A05:2025, CWE-89) with bound values and allowlisted structure, then prove it with tests. |
+| [hardcoded-secrets](./skills/security/hardcoded-secrets/SKILL.md) | Find secrets hard-coded in code, config and git history (OWASP A07:2025, CWE-798), move them behind one fail-closed module and plan the rotation. |
 
 ## Install
 
