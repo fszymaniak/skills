@@ -8,6 +8,7 @@ Agent skills for security work. They follow the open [Agent Skills](https://agen
 | [security-logging](./skills/security/security-logging/SKILL.md) | Find and fix OWASP A09:2025 logging failures through one shared emitter. |
 | [function-access-control](./skills/security/function-access-control/SKILL.md) | Find and fix functions that skip the permission check (OWASP A01:2025), then keep them covered with a test. |
 | [vulnerable-components](./skills/security/vulnerable-components/SKILL.md) | Find, triage and fix dependencies with known vulnerabilities (OWASP A03:2025), then prove it with a rescan. |
+| [xxe-prevention](./skills/security/xxe-prevention/SKILL.md) | Find and fix XML External Entity flaws (OWASP A02:2025, CWE-611) through one hardened XML factory. |
 
 ## Install
 
@@ -41,7 +42,7 @@ gemini skills install https://github.com/fszymaniak/skills.git --path skills/sec
 
 ### Manual copy
 
-Every skill is a plain folder with a `SKILL.md`. Copy the whole folder (keep `scripts/`) into the agent's skills directory:
+Every skill is a plain folder with a `SKILL.md`. Copy the whole folder (keep `scripts/` and `references/`) into the agent's skills directory:
 
 ```bash
 git clone --depth 1 https://github.com/fszymaniak/skills /tmp/fs-skills
@@ -82,6 +83,7 @@ skills/
     <skill-name>/
       SKILL.md       # frontmatter: name, description
       scripts/       # optional helpers the skill runs
+      references/    # optional detail the skill reads on demand
 scripts/             # repo tooling (frontmatter check, local linking)
 ```
 
