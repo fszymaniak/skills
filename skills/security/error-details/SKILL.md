@@ -40,7 +40,7 @@ Useful searches (adapt to the language, then read each hit; most will be log lin
 
 ```bash
 # Python
-grep -rnE "str\((e|ex|exc|err|error)\)|repr\((e|ex|exc|err)\)|\{(e|ex|exc|err)(![rs])?\}|traceback\.|format_exc|exc_info\(" --include=*.py .
+grep -rnE "str\((e|ex|exc|err|error)\)|repr\((e|ex|exc|err)\)|\{(e|ex|exc|err)(![rs])?\}|traceback\.|format_exc|exc_info\(|(detail|message|error|msg)[\"']*\s*[=:]\s*(str|repr)\(" --include=*.py .
 grep -rnE "DEBUG\s*=|debug\s*=\s*True|FLASK_DEBUG|--debug|PROPAGATE_EXCEPTIONS|EXCEPTION_HANDLER" --exclude-dir=node_modules --exclude-dir=.git .
 # JavaScript, TypeScript
 grep -rnE "(err|error|e|ex)\.(message|stack|cause|sqlMessage)|(json|send)\((err|error|e)\)|NODE_ENV|errorhandler|includeStacktrace|formatError" --include=*.js --include=*.ts --include=*.tsx --include=*.mjs --include=Dockerfile* --include=*.y*ml --include=package.json --exclude-dir=node_modules .
