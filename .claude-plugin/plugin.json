@@ -1,16 +1,17 @@
 {
   "name": "fszymaniak-skills",
-  "version": "0.1.0",
-  "description": "Security-focused agent skills: static audit of skills/plugins before install, and OWASP A09:2025 security logging.",
+  "version": "0.2.0",
+  "description": "Security-focused agent skills: static audit of skills/plugins before install, OWASP A09:2025 security logging, and OWASP A01:2025 function level access control.",
   "author": {
     "name": "Filip Szymaniak",
     "url": "https://github.com/fszymaniak"
   },
   "repository": "https://github.com/fszymaniak/skills",
   "license": "MIT",
-  "keywords": ["security", "skills", "owasp", "logging", "audit"],
+  "keywords": ["security", "skills", "owasp", "logging", "access-control", "audit"],
   "skills": [
     "./skills/security/skill-audit",
-    "./skills/security/security-logging"
+    "./skills/security/security-logging",
+    "./skills/security/function-access-control"
   ]
 }
