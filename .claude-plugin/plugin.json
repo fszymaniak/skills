@@ -1,20 +1,21 @@
 {
   "name": "fszymaniak-skills",
-  "version": "0.5.0",
-  "description": "Security-focused agent skills: static audit of skills/plugins before install, OWASP A09:2025 security logging, OWASP A01:2025 function level access control, OWASP A03:2025 vulnerable components, OWASP A02:2025 XXE prevention, and OWASP A08:2025 untrusted components.",
+  "version": "0.6.0",
+  "description": "Security-focused agent skills: static audit of skills/plugins before install, OWASP A09:2025 security logging, OWASP A01:2025 function level access control, OWASP A03:2025 vulnerable components, OWASP A02:2025 XXE prevention, OWASP A04:2025 password storage, and OWASP A08:2025 untrusted components.",
   "author": {
     "name": "Filip Szymaniak",
     "url": "https://github.com/fszymaniak"
   },
   "repository": "https://github.com/fszymaniak/skills",
   "license": "MIT",
-  "keywords": ["security", "skills", "owasp", "logging", "access-control", "audit", "dependencies", "supply-chain", "xxe"],
+  "keywords": ["security", "skills", "owasp", "logging", "access-control", "audit", "dependencies", "supply-chain", "xxe", "passwords"],
   "skills": [
     "./skills/security/skill-audit",
     "./skills/security/security-logging",
     "./skills/security/function-access-control",
     "./skills/security/vulnerable-components",
     "./skills/security/xxe-prevention",
+    "./skills/security/password-storage",
     "./skills/security/untrusted-components"
   ]
 }

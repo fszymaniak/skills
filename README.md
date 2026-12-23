@@ -9,6 +9,7 @@ Agent skills for security work. They follow the open [Agent Skills](https://agen
 | [function-access-control](./skills/security/function-access-control/SKILL.md) | Find and fix functions that skip the permission check (OWASP A01:2025), then keep them covered with a test. |
 | [vulnerable-components](./skills/security/vulnerable-components/SKILL.md) | Find, triage and fix dependencies with known vulnerabilities (OWASP A03:2025), then prove it with a rescan. |
 | [xxe-prevention](./skills/security/xxe-prevention/SKILL.md) | Find and fix XML External Entity flaws (OWASP A02:2025, CWE-611) through one hardened XML factory. |
+| [password-storage](./skills/security/password-storage/SKILL.md) | Find and fix plaintext, reversible and weakly hashed user passwords (OWASP A04:2025), including migration of existing records. |
 | [untrusted-components](./skills/security/untrusted-components/SKILL.md) | Find dependencies that can come from the wrong source (OWASP A08:2025): dependency confusion, typosquatting, unpinned code. Bind each one to a trusted source. |
 
 ## Install
