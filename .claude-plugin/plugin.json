@@ -1,14 +1,14 @@
 {
   "name": "fszymaniak-skills",
-  "version": "0.8.0",
-  "description": "Security-focused agent skills: static audit of skills/plugins before install, OWASP A09:2025 security logging, OWASP A01:2025 function level access control, OWASP A03:2025 vulnerable components, OWASP A02:2025 XXE prevention, OWASP A04:2025 password storage, OWASP A05:2025 SQL injection prevention, OWASP A07:2025 hard-coded secrets, and OWASP A08:2025 untrusted components.",
+  "version": "0.9.0",
+  "description": "Security-focused agent skills: static audit of skills/plugins before install, OWASP A09:2025 security logging, OWASP A01:2025 function level access control, OWASP A03:2025 vulnerable components, OWASP A02:2025 XXE prevention, OWASP A04:2025 password storage, OWASP A05:2025 SQL injection prevention, OWASP A07:2025 hard-coded secrets, OWASP A08:2025 untrusted components, and OWASP A10:2025 error details.",
   "author": {
     "name": "Filip Szymaniak",
     "url": "https://github.com/fszymaniak"
   },
   "repository": "https://github.com/fszymaniak/skills",
   "license": "MIT",
-  "keywords": ["security", "skills", "owasp", "logging", "access-control", "audit", "dependencies", "supply-chain", "xxe", "passwords", "sql-injection", "secrets"],
+  "keywords": ["security", "skills", "owasp", "logging", "access-control", "audit", "dependencies", "supply-chain", "xxe", "passwords", "sql-injection", "secrets", "error-handling"],
   "skills": [
     "./skills/security/skill-audit",
     "./skills/security/security-logging",
@@ -18,6 +18,7 @@
     "./skills/security/password-storage",
     "./skills/security/sql-injection-prevention",
     "./skills/security/hardcoded-secrets",
-    "./skills/security/untrusted-components"
+    "./skills/security/untrusted-components",
+    "./skills/security/error-details"
   ]
 }

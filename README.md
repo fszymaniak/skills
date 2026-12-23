@@ -13,6 +13,7 @@ Agent skills for security work. They follow the open [Agent Skills](https://agen
 | [sql-injection-prevention](./skills/security/sql-injection-prevention/SKILL.md) | Find and fix SQL injection (OWASP A05:2025, CWE-89) with bound values and allowlisted structure, then prove it with tests. |
 | [hardcoded-secrets](./skills/security/hardcoded-secrets/SKILL.md) | Find secrets hard-coded in code, config and git history (OWASP A07:2025, CWE-798), move them behind one fail-closed module and plan the rotation. |
 | [untrusted-components](./skills/security/untrusted-components/SKILL.md) | Find dependencies that can come from the wrong source (OWASP A08:2025): dependency confusion, typosquatting, unpinned code. Bind each one to a trusted source. |
+| [error-details](./skills/security/error-details/SKILL.md) | Find and fix errors that show internals to clients (OWASP A10:2025, CWE-209) through one generic error responder. |
 
 ## Install
 
