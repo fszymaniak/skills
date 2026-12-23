@@ -6,6 +6,7 @@ Agent skills for security work. They follow the open [Agent Skills](https://agen
 |---|---|
 | [skill-audit](./skills/security/skill-audit/SKILL.md) | Audit a skill or plugin **before** you install it. BLOCK / REVIEW / PASS. |
 | [security-logging](./skills/security/security-logging/SKILL.md) | Find and fix OWASP A09:2025 logging failures through one shared emitter. |
+| [function-access-control](./skills/security/function-access-control/SKILL.md) | Find and fix functions that skip the permission check (OWASP A01:2025), then keep them covered with a test. |
 
 ## Install
 
