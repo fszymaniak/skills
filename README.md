@@ -89,6 +89,7 @@ skills/
       SKILL.md       # frontmatter: name, description
       scripts/       # optional helpers the skill runs
       references/    # optional detail the skill reads on demand
+evals/               # does a skill beat the model alone? see evals/README.md
 scripts/             # repo tooling (frontmatter check, local linking)
 ```
 

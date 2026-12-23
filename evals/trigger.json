@@ -1,0 +1,112 @@
+[
+ {
+  "id": 1,
+  "prompt": "Sprawdź, czy w raportach nie da się wstrzyknąć czegoś do zapytań do bazy",
+  "expected": "sql-injection-prevention"
+ },
+ {
+  "id": 2,
+  "prompt": "Sonar flags CWE-89 in OrderRepository.java, can you sort it out?",
+  "expected": "sql-injection-prevention"
+ },
+ {
+  "id": 3,
+  "prompt": "The search box breaks when someone types O'Brien. The query is built with string concatenation.",
+  "expected": "sql-injection-prevention"
+ },
+ {
+  "id": 4,
+  "prompt": "Any logged-in user can open /admin/export. Find other endpoints like that.",
+  "expected": "function-access-control"
+ },
+ {
+  "id": 5,
+  "prompt": "Przejrzyj endpointy i sprawdź, czy zwykły użytkownik nie wywoła funkcji administratora",
+  "expected": "function-access-control"
+ },
+ {
+  "id": 6,
+  "prompt": "When the permission service times out, our API lets the request through. Fix it.",
+  "expected": "function-access-control"
+ },
+ {
+  "id": 7,
+  "prompt": "We store user passwords with SHA-256, migrate them to something decent",
+  "expected": "password-storage"
+ },
+ {
+  "id": 8,
+  "prompt": "Npm audit shows 14 criticals, triage and fix them",
+  "expected": "vulnerable-components"
+ },
+ {
+  "id": 9,
+  "prompt": "Is our internal package name @acme/utils at risk of dependency confusion?",
+  "expected": "untrusted-components"
+ },
+ {
+  "id": 10,
+  "prompt": "The SOAP upload endpoint parses customer XML with DocumentBuilderFactory. Is it safe?",
+  "expected": "xxe-prevention"
+ },
+ {
+  "id": 11,
+  "prompt": "There is a database password committed in application.yml, clean it up",
+  "expected": "hardcoded-secrets"
+ },
+ {
+  "id": 12,
+  "prompt": "API zwraca klientowi stack trace przy błędzie 500, popraw to",
+  "expected": "error-details"
+ },
+ {
+  "id": 13,
+  "prompt": "We don't record failed logins anywhere, add that",
+  "expected": "security-logging"
+ },
+ {
+  "id": 14,
+  "prompt": "I want to install this Claude skill from GitHub, check it first",
+  "expected": "skill-audit"
+ },
+ {
+  "id": 15,
+  "prompt": "Rewrite this SQL query so it runs faster, it does a full table scan",
+  "expected": null
+ },
+ {
+  "id": 16,
+  "prompt": "Add an ORDER BY option to the parts list endpoint",
+  "expected": null
+ },
+ {
+  "id": 17,
+  "prompt": "Dodaj rolę 'księgowy' do tabeli ról i formularza edycji użytkownika",
+  "expected": null
+ },
+ {
+  "id": 18,
+  "prompt": "Parse this XML feed and load the products into the catalogue",
+  "expected": null
+ },
+ {
+  "id": 19,
+  "prompt": "User A can open user B's invoice by changing the id in the URL",
+  "expected": null
+ },
+ {
+  "id": 20,
+  "prompt": "Set up login with Google OAuth",
+  "expected": null
+ },
+ {
+  "id": 21,
+  "prompt": "Bump React to the latest major version",
+  "expected": null
+ },
+ {
+  "id": 22,
+  "prompt": "Add debug logging to the import job",
+  "expected": null
+ }
+]
