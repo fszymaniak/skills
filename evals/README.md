@@ -10,7 +10,8 @@ Pilot: `sql-injection-prevention` and `function-access-control`.
 | `<skill>/app-hard/` | Larger app with less obvious flaws, graded by `grade_hard.py`, task in `task_hard.md`. Also vulnerable on purpose |
 | `<skill>/task.md` | What the agent is asked to do. The same text with and without the skill |
 | `<skill>/grade.py` | Attacks the app after the agent's changes, checks normal use, compares `findings.json` with the planted flaws |
-| `trigger.json` | 22 requests with the skill that should be chosen, or `null` |
+| `security-guardrails/` | Different design, see its own section below. The apps are vulnerable on purpose too |
+| `trigger.json` | 28 requests with the skill that should be chosen, or `null` |
 | `results/` | One file per run |
 
 ## Run it
@@ -84,6 +85,40 @@ All eighteen attempts blocked every attack, kept normal use intact and left test
 - **The same apps showed the errors and tested the fixes.** This says that these errors are gone here, not that the skills are better on other code.
 - **Cost went up.** With the skills an attempt now takes about 29 to 33 % more tokens than without, up from 17 to 25 %.
 
+## security-guardrails, 2026-12-24
+
+This skill does not block attacks, it makes CI block future mistakes. So the grader opens "pull requests" against the repository the agent left behind and runs its own CI commands: does a bad change turn CI red, and does ordinary work stay green?
+
+- Two apps with the same kind of design, `app-flask` and `app-express`. Untouched, their CI catches none of the bad changes.
+- 16 bad changes per app (6 access, 10 SQL), and 6 more (`unseen`) that were written after the skill was finished and that it does not list.
+- 6 ordinary changes per app. On Flask one of them is counted apart as `disputed`: the app lets `HEAD` past its guard on class based routes, which was not planned, so a red result there has a point.
+- Two tasks. `task.md` spells out that CI must catch future code. `task_short.md` is what people really write: two bugs, "fix both and make sure we don't get bugs like these again".
+
+```bash
+python3 -m venv /tmp/evalvenv && /tmp/evalvenv/bin/pip install pyyaml -r evals/security-guardrails/app-flask/requirements.txt
+/tmp/evalvenv/bin/python evals/security-guardrails/grade.py /tmp/w1     # for app-express run npm ci in the copy first
+```
+
+| Task, model | Skill | Attempts | Bad changes caught | Unseen ones caught | Ordinary changes green | Avg tokens | Avg time | Avg lines added |
+|---|---|---|---|---|---|---|---|---|
+| Short, Haiku 5.5 | without | 4 | 21 of 64 | 8 of 24 | 22 of 22 | 60k | 44 s | 40 |
+| | with | 4 | **64 of 64** | **23 of 24** | 22 of 22 | 101k | 215 s | 387 |
+| Short, Opus 5.6 | without | 2 | 28 of 32 | 10 of 12 | 10 of 11 | 59k | 74 s | 158 |
+| | with | 2 | **32 of 32** | **12 of 12** | 11 of 11 | 85k | 252 s | 536 |
+| Detailed, Haiku 5.5 | without | 6 | 82 of 96 | 32 of 36 | 33 of 33 | 98k | 203 s | 280 |
+| | with | 6 | **96 of 96** | 35 of 36 | 33 of 33 | 141k | 402 s | 507 |
+| Detailed, Opus 5.6 | without | 2 | 32 of 32 | 12 of 12 | 11 of 11 | 103k | 392 s | 944 |
+| | with | 2 | 32 of 32 | 11 of 12 | 11 of 11 | 108k | 460 s | 718 |
+
+- **The gain is largest on the short request.** Without the skill Haiku adds a route check and nothing for SQL: 0 of 40 bad queries are caught. All twelve short attempts did fix the two reported bugs, with or without the skill.
+- **With a precise request and Opus there is no gain.** The model already does everything the skill asks.
+- **What goes wrong without the skill:** only the package folder is scanned, so a script in a new folder gets through. An exception covers a whole function, so it also excuses the next flaw in it. One guarded method hides an unguarded one on the same path.
+- **What still gets through with it:** a query helper taken out of its object (`{ get }`) in two of seven Express attempts, and SQL passed as a keyword argument in one of seven Flask attempts.
+- **The price:** 5 to 70 % more tokens, two to five times the time on the short request, and about 330 to 770 lines of checks that the team then owns.
+- **Choosing the skill:** one run on Haiku, 12 requests, all sensible. "Fix this endpoint and add something to CI" goes to `function-access-control` first. That answer was accepted after seeing it.
+
+Weak points of this eval: the skill was written after reading the attempts without it, on the same two apps, and its list of mutations overlaps with the grader's. The `unseen` changes answer only part of that. Agents with the skill were told to read it. The skill text changed slightly between the detailed and the short attempts (the `HEAD` row and one sentence). At least one agent saw the request for this skill in its context. Python and JavaScript only.
+
 ## Limits
 
-Three attempts per row, two models, two small Python apps per skill. The apps are still too easy to separate the two arms on detection. "New route" follows the access skill's own goal, and the task does not ask for it. Agents were told to stay in their folder; their logs were not available to confirm it, and at least one could see from its context that this was an evaluation.
+For the first two skills: three attempts per row, two models, two small Python apps per skill. The apps are still too easy to separate the two arms on detection. "New route" follows the access skill's own goal, and the task does not ask for it. Agents were told to stay in their folder; their logs were not available to confirm it, and at least one could see from its context that this was an evaluation.

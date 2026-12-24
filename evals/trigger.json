@@ -108,5 +108,35 @@
   "id": 22,
   "prompt": "Add debug logging to the import job",
   "expected": null
+ },
+ {
+  "id": 23,
+  "prompt": "We fixed the SQL injection in the report module last week. Make sure nobody can introduce another one",
+  "expected": "security-guardrails"
+ },
+ {
+  "id": 24,
+  "prompt": "Fail the build when a new route has no permission check",
+  "expected": "security-guardrails"
+ },
+ {
+  "id": 25,
+  "prompt": "Dodaj test, który nie przepuści surowego SQL w pull requestach",
+  "expected": "security-guardrails"
+ },
+ {
+  "id": 26,
+  "prompt": "This is the third time someone forgot the auth decorator. How do we stop this?",
+  "expected": "security-guardrails"
+ },
+ {
+  "id": 27,
+  "prompt": "Napraw ten endpoint bez uprawnień i dodaj coś do CI, żeby to już nie wróciło",
+  "expected": "function-access-control"
+ },
+ {
+  "id": 28,
+  "prompt": "Add an ESLint rule that forbids default exports",
+  "expected": null
  }
 ]
