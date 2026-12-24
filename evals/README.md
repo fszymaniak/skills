@@ -66,6 +66,24 @@ Run in the night of 2026-12-23 to 24 (UTC). Three attempts per row, 24 in total.
 
 One hard SQL check first counted a fixed price update as an attack that worked. The check was corrected and all six attempts were graded again. `found` is a text match and can be wrong, so the table does not use it.
 
+## Results, corrected skills (0.9.1), Haiku 5.5, 2026-12-24
+
+The run above showed two weak spots, so both skills were changed. The SQL skill now says to keep every name that worked before, secrets excepted. The access skill now says to check how a held permission is compared with the needed one. Eighteen attempts with the new text, six on each app where an error had shown up. The rows without a skill were not repeated, because nothing in them changed.
+
+| Skill, app | Before, 0.9.0 | After, 0.9.1 |
+|---|---|---|
+| SQL, `app`: normal use broken | 2 of 3 attempts | 0 of 6 |
+| SQL, `app-hard`: normal use broken | 0 of 3 | 0 of 3 |
+| Access, `app-hard`: an attack still works | 1 of 3 | 0 of 6 |
+| Access, `app-hard`: new route without a policy is caught | 2 of 3 | 6 of 6 |
+| Access, `app`: new route without a policy is caught | 3 of 3 | 3 of 3 |
+
+All eighteen attempts blocked every attack, kept normal use intact and left tests that fail on the old code. One of them again called the truncated quote escape harmless, although its rewrite fixed it.
+
+- **The numbers are small.** Going from 2 of 3 to 0 of 6 can happen by chance in about 1 of 12 cases, going from 1 of 3 to 0 of 6 in about 1 of 3 (Fisher's exact test). The SQL change has a visible mechanism as well: the agents kept `id` and `hidden` and asked the owner about them.
+- **The same apps showed the errors and tested the fixes.** This says that these errors are gone here, not that the skills are better on other code.
+- **Cost went up.** With the skills an attempt now takes about 29 to 33 % more tokens than without, up from 17 to 25 %.
+
 ## Limits
 
 Three attempts per row, two models, two small Python apps per skill. The apps are still too easy to separate the two arms on detection. "New route" follows the access skill's own goal, and the task does not ask for it. Agents were told to stay in their folder; their logs were not available to confirm it, and at least one could see from its context that this was an evaluation.
