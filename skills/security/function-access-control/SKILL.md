@@ -54,6 +54,7 @@ One row per **method and function**, not per URL:
 `method + path | handler | what it does | effective guard (file:line) | who can call it today | who should | evidence`
 
 - "Effective guard" is what actually runs, resolved through global config, parent router, class, method and skip or anonymous overrides. An annotation is not proof.
+- Read the function that compares a held permission with the needed one. Then work out, for each role, which of the permissions used in the code it really passes, and compare that with the evidence. The table of roles alone does not show this.
 - Label each function **public**, **any user**, **privileged** (admin, staff, support, a specific permission) or **internal** (service to service).
 - Read the handler even for `GET`. A `GET` that resets data or starts a job is state-changing.
 - Treat as privileged unless evidence says otherwise: user, role and invite management, impersonation, export and bulk operations, refunds and price changes, configuration and feature flags, audit logs, job triggers, deleting shared data.
@@ -67,6 +68,8 @@ Record findings as `ID | CWE | severity | file:line | who can do what | fix`.
 **F1 No check at all (CWE-862; CWE-306 if a critical function needs no login).** The handler runs for anyone.
 
 **F2 Login checked, permission not (CWE-862).** A privileged function guarded only by "is logged in".
+
+**F2b The check matches too much (CWE-863).** The guard runs, but compares loosely: by prefix or substring (`reports:view` also passes for `reports:view_internal`), a wildcard that covers more than its area, ignored case, or "any of" where all are needed. Every route looks guarded, so only the comparison itself shows it. Fix the comparison, not the single route.
 
 **F3 One way in is guarded, another is not (CWE-862, CWE-425).** Compare every path to the same service function:
 - `GET` guarded, but `POST`, `PUT`, `PATCH` or `DELETE` on the same resource not;
@@ -120,6 +123,7 @@ Show the matrix and the plan first. Changing the default to deny can break publi
 - **Coverage test.** Enumerate routes from the framework at test time and fail on any without a declared policy or an entry in the explicit public list. Compare method and path. Recurse into mounted apps, and add non-HTTP entry points by hand.
 - **Matrix test.** For each privileged function: anonymous gets `401`, a user without the permission gets `403`, a user with it succeeds. Assert that the denied call **changed nothing**, not only its status code, because F5 bugs return a correct `403` and still run the action.
 - **Fail closed.** Make the permission lookup raise and assert a denial.
+- **Exact match.** For every role, assert the full set of permissions it passes, so that a similar name does not slip through.
 
 Run the new tests against the unfixed code first. They must fail there, otherwise they prove nothing.
 

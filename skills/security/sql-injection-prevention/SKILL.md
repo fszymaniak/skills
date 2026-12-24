@@ -25,7 +25,7 @@ Scope: SQL and the ORM query languages that compile to it (HQL, JPQL, DQL). NoSQ
 3. **Never escape by hand.** No `replace("'", "''")`, `addslashes`, keyword denylist or regex filter, neither as a fix nor as a reason to close a finding.
 4. **An ORM is not proof.** Every ORM has raw methods, and a prepared statement built by concatenation is prepared too late.
 5. **All input counts, stored data included.** Database rows, queue messages, file names, headers, JWT claims and third-party responses are not trusted because they were saved earlier.
-6. **Keep the query's meaning.** Same rows, order and types for normal input. The fix is not a rewrite, and not a reason to change the database library.
+6. **Keep the query's meaning.** Same rows, order and types for normal input. Every column, field and format that worked before still works, also when you would not have allowed it. The fix is not a rewrite, and not a reason to change the database library.
 7. **Local only.** Send payloads only to a throwaway local or test database. Never to a deployed system, never with destructive statements, even as a demonstration.
 
 ## Workflow
@@ -119,7 +119,11 @@ except KeyError:
     raise BadRequest("unsupported sort")
 ```
 
-Put only columns that this caller may see in the map. If the code repeats this, extend the project's existing query helper or add one. When the set of names is truly open (a report builder), check the name against the database catalogue **and** a permission list, then quote it with the driver's identifier function.
+Fill the map with **every** name that works today, not with the names you expect or the ones a test uses. For an import or an update, that is every column the input can set now, ids and internal flags included. Whether callers should be able to set them is a different question: keep them and list it as `needs decision`.
+
+The one exception is a secret, such as a token, a hash or a key: leave it out of sorting and filtering, and report that as a behaviour change.
+
+If the code repeats this, extend the project's existing query helper or add one. When the set of names is truly open (a report builder), check the name against the database catalogue **and** a permission list, then quote it with the driver's identifier function.
 
 **Shape:** copy the expected fields one by one from the request, and reject values that are not plain strings, numbers or booleans before they reach the query.
 
@@ -134,6 +138,7 @@ Put only columns that this caller may see in the map. If the code repeats this, 
 4. **Structure**: an expression such as `(CASE WHEN 1=1 THEN id ELSE name END)` as the sort key is rejected, and so is a real but secret column.
 5. **Second order**: store the payload through the normal path, then run the job or report that reads it.
 6. **Shape**: an object or an array where a string is expected.
+7. **Nothing lost**: for each new map, compare it with the names the old code accepted, and run the request with the unusual ones too. Each gives the same result as before or stands in the report as a removed secret.
 
 Assert on **rows and data**, not only on the status code: a 200 with extra rows is the bug, and a 500 means the payload still reached the SQL parser. Run the tests on the unfixed code first. The attack cases must fail there, otherwise the payload is wrong and proves nothing.
 
