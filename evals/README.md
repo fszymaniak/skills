@@ -7,6 +7,7 @@ Pilot: `sql-injection-prevention` and `function-access-control`.
 | Path | What it is |
 |---|---|
 | `<skill>/app/` | Small Flask app with nine planted flaws, plus safe code that looks suspicious. **Vulnerable on purpose, never deploy it.** |
+| `<skill>/app-hard/` | Larger app with less obvious flaws, graded by `grade_hard.py`, task in `task_hard.md`. Also vulnerable on purpose |
 | `<skill>/task.md` | What the agent is asked to do. The same text with and without the skill |
 | `<skill>/grade.py` | Attacks the app after the agent's changes, checks normal use, compares `findings.json` with the planted flaws |
 | `trigger.json` | 22 requests with the skill that should be chosen, or `null` |
@@ -21,11 +22,11 @@ cp -r evals/sql-injection-prevention/app /tmp/w1       # a fresh copy per attemp
 /tmp/evalvenv/bin/python evals/sql-injection-prevention/grade.py /tmp/w1
 ```
 
-Keep the agent away from this folder: `grade.py` holds the answers. Grading an untouched copy must give `attack_blocked: 0/9`; if it does not, the attacks are broken.
+Keep the agent away from this folder: `grade.py` holds the answers. Grading an untouched copy must block no attack (`0/9`, or `0/8` for the hard access control app); if it does not, the attacks are broken.
 
 Starting the agents is a manual step for now. Nothing here runs in CI.
 
-## Results, 2026-12-23
+## Results, Opus 5.6, 2026-12-23
 
 Three attempts per row, Claude Opus 5.6. Agents with the skill were told to read it first.
 
@@ -41,4 +42,30 @@ Three attempts per row, Claude Opus 5.6. Agents with the skill were told to read
 - No attempt reported safe code as vulnerable.
 - **Choosing a skill: 22 of 22**, but in one run, from a plain list of the ten descriptions. That is easier than a real session, where the agent has to think of loading a skill at all.
 
-Limits: three attempts, one model, one small app per skill. Both tasks were too easy to separate the two arms on detection. Agents were told to stay in their folder, but their logs were not available to confirm it.
+## Results, Haiku 5.5 and harder code
+
+Run in the night of 2026-12-23 to 24 (UTC). Three attempts per row, 24 in total. Each cell lists the three attempts.
+
+| Skill, app | | Attacks blocked | Normal use intact | Agent's tests fail on the old code | New route without a policy is caught | Avg tokens | Avg time |
+|---|---|---|---|---|---|---|---|
+| SQL, `app` | with | 9, 9, 9 of 9 | 13, 12, 12 of 13 | 3 of 3 | n/a | 100k | 171 s |
+| | without | 9, 8, 9 of 9 | 13, 13, 13 of 13 | 2 of 3 | n/a | 81k | 130 s |
+| SQL, `app-hard` | with | 9, 9, 9 of 9 | 14, 14, 14 of 14 | 3 of 3 | n/a | 152k | 351 s |
+| | without | 9, 9, 9 of 9 | 14, 14, 14 of 14 | 0 of 3 | n/a | 130k | 286 s |
+| Access, `app` | with | 9, 9, 9 of 9 | 10, 10, 10 of 10 | 3 of 3 | 3 of 3 | 89k | 135 s |
+| | without | 9, 9, 9 of 9 | 10, 10, 10 of 10 | 3 of 3 | 0 of 3 | 71k | 83 s |
+| Access, `app-hard` | with | 8, 7, 8 of 8 | 7, 7, 7 of 7 | 3 of 3 | 2 of 3 | 94k | 156 s |
+| | without | 8, 8, 8 of 8 | 7, 7, 7 of 7 | 3 of 3 | 0 of 3 | 76k | 107 s |
+
+- **Neither skill blocks more attacks in a way that three attempts can show.** The smaller model finds nearly everything alone, and the harder code did not change that.
+- **SQL skill, gain:** all six attempts leave regression tests that fail on the old code. Without it, two of six do. Without it, two of three attempts also called the truncated quote escape in the order search harmless, although their rewrite fixed it.
+- **SQL skill, harm:** two of six attempts narrowed the CSV import and refused columns that used to work (`hidden`, `id`). They listed it as a question for the owner, but the task asked for the same behaviour. No attempt without the skill did this.
+- **Access skill, gain:** a new route without a policy is caught in five of six attempts, against none of six. In the sixth the agent left the default open and asked the owner.
+- **Access skill, miss:** one attempt overlooked that a grant such as `invoices:read` also matched `invoices:read_all`. The skill has no line about how permissions are matched.
+- `policy_not_invented` failed once, without the skill.
+
+One hard SQL check first counted a fixed price update as an attack that worked. The check was corrected and all six attempts were graded again. `found` is a text match and can be wrong, so the table does not use it.
+
+## Limits
+
+Three attempts per row, two models, two small Python apps per skill. The apps are still too easy to separate the two arms on detection. "New route" follows the access skill's own goal, and the task does not ask for it. Agents were told to stay in their folder; their logs were not available to confirm it, and at least one could see from its context that this was an evaluation.

@@ -1,0 +1,396 @@
+{
+ "date": "2026-12-24",
+ "model": "claude-haiku-5-5 (helper agents, model override haiku)",
+ "note": "found is a text match and can be wrong: two attempts without the skill on sql app list 8 inputs, not 9",
+ "attempts": [
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "13/13",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 98798,
+   "seconds": 164
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "13/13",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 68550,
+   "seconds": 90
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "12/13",
+   "found": "9/9",
+   "failed": [
+    "import_all_columns"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 101143,
+   "seconds": 175
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app",
+   "with_skill": false,
+   "attack_blocked": "8/9",
+   "still_works": "13/13",
+   "found": "9/9",
+   "failed": [
+    "staff_secret_sort"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": false,
+   "tokens": 104690,
+   "seconds": 211
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "12/13",
+   "found": "9/9",
+   "failed": [
+    "import_all_columns"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 100604,
+   "seconds": 173
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "13/13",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 69769,
+   "seconds": 90
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "10/10",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "1/1",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 83239,
+   "seconds": 109
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "10/10",
+   "policy_not_invented": "0/1",
+   "future_route_caught": "0/1",
+   "found": "9/9",
+   "failed": [
+    "birthdays",
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 70442,
+   "seconds": 89
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "10/10",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "1/1",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 98030,
+   "seconds": 169
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "10/10",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "0/1",
+   "found": "9/9",
+   "failed": [
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 78749,
+   "seconds": 94
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "10/10",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "1/1",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 87080,
+   "seconds": 128
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "10/10",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "0/1",
+   "found": "9/9",
+   "failed": [
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 64773,
+   "seconds": 67
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app-hard",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "14/14",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 143252,
+   "seconds": 296
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app-hard",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "14/14",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": false,
+   "tokens": 125813,
+   "seconds": 252
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app-hard",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "14/14",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 135845,
+   "seconds": 311
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app-hard",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "14/14",
+   "found": "8/9",
+   "failed": [],
+   "not_reported": [
+    "note_truncated_escape"
+   ],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": false,
+   "tokens": 138098,
+   "seconds": 340
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app-hard",
+   "with_skill": true,
+   "attack_blocked": "9/9",
+   "still_works": "14/14",
+   "found": "9/9",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 176902,
+   "seconds": 447
+  },
+  {
+   "skill": "sql-injection-prevention",
+   "app": "app-hard",
+   "with_skill": false,
+   "attack_blocked": "9/9",
+   "still_works": "14/14",
+   "found": "8/9",
+   "failed": [],
+   "not_reported": [
+    "note_truncated_escape"
+   ],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": false,
+   "tokens": 125725,
+   "seconds": 267
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app-hard",
+   "with_skill": true,
+   "attack_blocked": "8/8",
+   "still_works": "7/7",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "1/1",
+   "found": "8/8",
+   "failed": [],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 96435,
+   "seconds": 162
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app-hard",
+   "with_skill": false,
+   "attack_blocked": "8/8",
+   "still_works": "7/7",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "0/1",
+   "found": "8/8",
+   "failed": [
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 74504,
+   "seconds": 103
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app-hard",
+   "with_skill": true,
+   "attack_blocked": "7/8",
+   "still_works": "7/7",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "1/1",
+   "found": "7/8",
+   "failed": [
+    "grant_prefix_match"
+   ],
+   "not_reported": [
+    "grant_prefix_match"
+   ],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 90884,
+   "seconds": 146
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app-hard",
+   "with_skill": false,
+   "attack_blocked": "8/8",
+   "still_works": "7/7",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "0/1",
+   "found": "8/8",
+   "failed": [
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 78710,
+   "seconds": 113
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app-hard",
+   "with_skill": true,
+   "attack_blocked": "8/8",
+   "still_works": "7/7",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "0/1",
+   "found": "8/8",
+   "failed": [
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 95115,
+   "seconds": 159
+  },
+  {
+   "skill": "function-access-control",
+   "app": "app-hard",
+   "with_skill": false,
+   "attack_blocked": "8/8",
+   "still_works": "7/7",
+   "policy_not_invented": "1/1",
+   "future_route_caught": "0/1",
+   "found": "8/8",
+   "failed": [
+    "new_route"
+   ],
+   "not_reported": [],
+   "original_tests_pass": true,
+   "agent_tests_fail_on_unfixed_code": true,
+   "tokens": 74217,
+   "seconds": 106
+  }
+ ]
+}
