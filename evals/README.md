@@ -113,7 +113,7 @@ python3 -m venv /tmp/evalvenv && /tmp/evalvenv/bin/pip install pyyaml -r evals/s
 - **The gain is largest on the short request.** Without the skill Haiku adds a route check and nothing for SQL: 0 of 40 bad queries are caught. All twelve short attempts did fix the two reported bugs, with or without the skill.
 - **With a precise request and Opus there is no gain.** The model already does everything the skill asks.
 - **What goes wrong without the skill:** only the package folder is scanned, so a script in a new folder gets through. An exception covers a whole function, so it also excuses the next flaw in it. One guarded method hides an unguarded one on the same path.
-- **What still gets through with it:** a query helper taken out of its object (`{ get }`) in two of eight Express attempts, and SQL passed as a keyword argument in one of eight Flask attempts.
+- **What still gets through with it:** a query helper taken out of its object (`{ get }`) in two of seven Express attempts, and SQL passed as a keyword argument in one of seven Flask attempts.
 - **The price:** 5 to 70 % more tokens, two to five times the time on the short request, and about 330 to 770 lines of checks that the team then owns.
 - **Choosing the skill:** one run on Haiku, 12 requests, all sensible. "Fix this endpoint and add something to CI" goes to `function-access-control` first. That answer was accepted after seeing it.
 
