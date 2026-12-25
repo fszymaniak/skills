@@ -17,6 +17,7 @@ accent (the one thing to look at). Standard library only.
 """
 import argparse
 import json
+import random
 import sys
 import unicodedata
 from html import escape
@@ -191,17 +192,25 @@ def layout(nodes, edges, right):
                          if (p[0] - q[0]) * (p[1] - q[1]) < 0)
         return total
 
+    # Order each layer by its neighbours' average place. One start can get stuck with a
+    # needless crossing, so retry from shuffled orders; the seed keeps the output repeatable.
     best, best_x = [list(layer) for layer in layers], crossings()
-    for sweep in range(12):
-        seq = range(1, len(layers)) if sweep % 2 == 0 else range(len(layers) - 2, -1, -1)
-        for n in seq:
-            ref = layers[n - 1 if sweep % 2 == 0 else n + 1]
-            idx = {id(x): i for i, x in enumerate(ref)}
-            own = {id(x): i for i, x in enumerate(layers[n])}
-            side = (lambda x: x.ups) if sweep % 2 == 0 else (lambda x: x.downs)
-            layers[n].sort(key=lambda x: mean(side(x), idx) if side(x) else own[id(x)])
-        if crossings() < best_x:
-            best, best_x = [list(layer) for layer in layers], crossings()
+    shuffle = random.Random(0).shuffle
+    for start in range(40):
+        if not best_x:
+            break
+        if start:
+            for layer in layers:
+                shuffle(layer)
+        for sweep in range(12):
+            down = sweep % 2 == 0
+            for n in range(1, len(layers)) if down else range(len(layers) - 2, -1, -1):
+                idx = {id(x): i for i, x in enumerate(layers[n - 1 if down else n + 1])}
+                own = {id(x): i for i, x in enumerate(layers[n])}
+                side = (lambda x: x.ups) if down else (lambda x: x.downs)
+                layers[n].sort(key=lambda x: mean(side(x), idx) if side(x) else own[id(x)])
+            if crossings() < best_x:
+                best, best_x = [list(layer) for layer in layers], crossings()
     layers = best
 
     for layer in layers:

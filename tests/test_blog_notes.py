@@ -104,6 +104,16 @@ class Diagram(unittest.TestCase):
                 for p, q in zip(layer, layer[1:]):
                     self.assertGreaterEqual(q.c - p.c, (p.cross + q.cross) / 2 + diagram.SEP - 0.01)
 
+    def test_avoids_needless_crossings(self):
+        edges = [("model", "rules", "ok"), ("rules", "publish", "high"), ("rules", "review", "middle"),
+                 ("rules", "reject", "low"), ("model", "review", "error")]
+        nodes, links = diagram.validate(self.spec(edges))
+        layers, _, _ = diagram.layout(nodes, links, False)
+        for up, low in zip(layers, layers[1:]):
+            place = {id(x): n for n, x in enumerate(low)}
+            ends = [place[id(d)] for x in up for d in sorted(x.downs, key=lambda d: place[id(d)])]
+            self.assertEqual(ends, sorted(ends))
+
     def test_rejects_bad_specs(self):
         good = self.spec([("a", "b")])
         for bad in ({**good, "title": ""}, {**good, "edges": [{"from": "a", "to": "zz"}]},
