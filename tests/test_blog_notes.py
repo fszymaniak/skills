@@ -1,0 +1,116 @@
+"""Tests for the scripts of skills/notes/blog-notes. Run: python3 -m unittest discover -s tests"""
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "skills/notes/blog-notes/scripts"
+sys.path.insert(0, str(SCRIPTS))
+import diagram  # noqa: E402
+
+URL = "https://www.example.com/posts/wal/"
+
+
+class Notes(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = pathlib.Path(tmp.name) / "notes"
+        self.body = pathlib.Path(tmp.name) / "body.md"
+        self.body.write_text("First body")
+
+    def run_cli(self, cmd, *args, ok=True):
+        r = subprocess.run([sys.executable, SCRIPTS / "notes.py", cmd, "--dir", self.dir, *args],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode == 0, ok, r.stderr)
+        return r.stdout if ok else r.stderr
+
+    def save(self, *args, title="Żółty | [log]", url=URL, date="2026-01-02", ok=True):
+        return self.run_cli("save", "--title", title, "--blog", "Example", "--url", url, "--tags", "Data Bases,#wal",
+                            "--body", self.body, "--date", date, *args, ok=ok)
+
+    def note(self):
+        return self.dir / "zolty-log.md"
+
+    def test_create(self):
+        self.save("--lang", "pl")
+        text = self.note().read_text()
+        self.assertIn("tags: [data-bases, wal]", text)
+        self.assertIn("| **Notatka utworzona** | 2026-01-02 |", text)
+        self.assertIn("[Żółty \\| \\[log\\]](https://www.example.com/posts/wal/)", text)
+        self.assertIn("](zolty-log.md)", (self.dir / "index.md").read_text())
+
+    def test_update_keeps_created_and_own_notes(self):
+        self.save()
+        self.note().write_text(self.note().read_text() + "my thought\n")
+        same = "http://example.com/posts/wal?utm_source=x#top"
+        self.assertIn("already covers", self.save(url=same, ok=False))
+        self.body.write_text("Second body")
+        self.save("--update", url=same, date="2026-03-04")
+        text = self.note().read_text()
+        self.assertIn("created: 2026-01-02\nupdated: 2026-03-04", text)
+        self.assertIn("my thought", text)
+        self.assertNotIn("First body", text)
+        self.assertEqual(text.count("own-notes"), 1)
+        self.assertEqual(len(list(self.dir.glob("*.md"))), 2)
+
+    def test_reads_frontmatter_rewritten_by_obsidian(self):
+        self.save()
+        text = self.note().read_text().replace("tags: [data-bases, wal]", "tags:\n  - data-bases\n  - extra")
+        self.note().write_text(text.replace('blog: "Example"', "blog: Example"))
+        self.assertEqual(self.run_cli("tags"), "1\tdata-bases\n1\textra\n")
+
+    def test_pasted_text_matches_by_title_and_blog(self):
+        self.save(url="")
+        self.assertTrue(json.loads(self.run_cli("plan", "--title", "Żółty | [log]", "--blog", "example"))["exists"])
+        self.assertFalse(json.loads(self.run_cli("plan", "--title", "Żółty | [log]", "--blog", "Other"))["exists"])
+
+    def test_refuses_to_lose_or_break_things(self):
+        self.dir.mkdir()
+        index = self.dir / "index.md"
+        index.write_text("mine")
+        self.save(ok=False)
+        self.assertEqual(index.read_text(), "mine")
+        self.assertFalse(self.note().exists())
+        index.unlink()
+        self.body.write_text("![x](diagrams/missing.svg)")
+        self.assertIn("does not exist", self.save(ok=False))
+        self.save(url="javascript:alert(1)", ok=False)
+
+
+class Diagram(unittest.TestCase):
+    def spec(self, edges, **extra):
+        ids = list(dict.fromkeys(i for e in edges for i in e[:2]))
+        return {"title": "T <&>", "nodes": [{"id": i, "label": f"Node {i}"} for i in ids],
+                "edges": [dict(zip(("from", "to", "label"), e)) for e in edges], **extra}
+
+    def test_renders_valid_svg_with_cycles_and_long_edges(self):
+        edges = [("a", "b", "x"), ("b", "c"), ("c", "a", "back"), ("a", "c"), ("b", "a")]
+        for theme in diagram.THEMES:
+            for direction in ("auto", "down", "right"):
+                root = ET.fromstring(diagram.render(self.spec(edges, direction=direction), theme))
+                arrows = [p for p in root.iter("{http://www.w3.org/2000/svg}path") if p.get("marker-end")]
+                self.assertEqual(len(arrows), len(edges))
+
+    def test_nodes_do_not_overlap(self):
+        edges = [(a, b) for a in "abc" for b in "def"] + [("d", "g"), ("a", "g")]
+        nodes, links = diagram.validate(self.spec(edges))
+        for right in (False, True):
+            layers, _, _ = diagram.layout(nodes, links, right)
+            for layer in layers:
+                for p, q in zip(layer, layer[1:]):
+                    self.assertGreaterEqual(q.c - p.c, (p.cross + q.cross) / 2 + diagram.SEP - 0.01)
+
+    def test_rejects_bad_specs(self):
+        good = self.spec([("a", "b")])
+        for bad in ({**good, "title": ""}, {**good, "edges": [{"from": "a", "to": "zz"}]},
+                    {**good, "edges": [{"from": "a", "to": "a"}]}, {**good, "edges": []}):
+            with self.assertRaises(diagram.SpecError):
+                diagram.render(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,6 @@
 # Skills
 
-Agent skills for security work. They follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and other agents that read `SKILL.md`.
+Agent skills for security work and note taking. They follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and other agents that read `SKILL.md`.
 
 | Skill | What it does |
 |---|---|
@@ -15,6 +15,7 @@ Agent skills for security work. They follow the open [Agent Skills](https://agen
 | [untrusted-components](./skills/security/untrusted-components/SKILL.md) | Find dependencies that can come from the wrong source (OWASP A08:2025): dependency confusion, typosquatting, unpinned code. Bind each one to a trusted source. |
 | [error-details](./skills/security/error-details/SKILL.md) | Find and fix errors that show internals to clients (OWASP A10:2025, CWE-209) through one generic error responder. |
 | [security-guardrails](./skills/security/security-guardrails/SKILL.md) | Add CI checks that stop access control and SQL injection bugs from coming back, also in code nobody has written yet. |
+| [blog-notes](./skills/notes/blog-notes/SKILL.md) | Turn a blog article (link or text) into a Markdown note with a summary, a blueprint-style diagram, tags and dates, listed in an index. |
 
 ## Install
 
@@ -44,6 +45,7 @@ Common `-a` values: `claude-code`, `codex`, `cursor`, `gemini-cli`, `github-copi
 
 ```bash
 gemini skills install https://github.com/fszymaniak/skills.git --path skills/security
+gemini skills install https://github.com/fszymaniak/skills.git --path skills/notes
 ```
 
 ### Manual copy
@@ -90,6 +92,7 @@ skills/
       SKILL.md       # frontmatter: name, description
       scripts/       # optional helpers the skill runs
       references/    # optional detail the skill reads on demand
+tests/               # unit tests for the scripts that skills ship
 evals/               # does a skill beat the model alone? see evals/README.md
 scripts/             # repo tooling (frontmatter check, local linking)
 ```
