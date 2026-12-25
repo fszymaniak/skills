@@ -10,6 +10,7 @@ One article becomes one Markdown file, plus a row in `index.md`. The value is in
 ```
 <notes dir>/
   index.md              generated table of every note
+  notes.html            generated page with every note, diagrams inside the file
   <article-slug>.md     frontmatter, info table, summary, the user's own notes
   diagrams/<slug>.svg
 ```
@@ -100,7 +101,24 @@ python3 "$SKILL/scripts/diagram.py" spec.json DIR/diagrams/SLUG.svg
 - `kind`: `store` for data at rest, `external` for things outside the system, `accent` for the **one** node that is the point of the article.
 - `--theme paper` gives a light version for printing. `"direction"` can force `down` or `right`.
 - The date in the title block is the article's publication date.
-- For a message sequence between a few parties, or a state machine, use a Mermaid block in the body instead. This script only draws flows.
+- Draw a state machine as a flow: states are nodes, events are edge labels.
+- When the point is the **order of messages** between 2 to 5 parties (a protocol, a race condition), use a sequence spec instead. It takes up to 14 messages; `note` marks what becomes true at that moment:
+
+```json
+{
+  "type": "sequence", "title": "Lost update", "source": "Example Blog", "date": "2026-01-31",
+  "actors": [{"id": "a", "label": "Client A"}, {"id": "db", "label": "Database"}, {"id": "b", "label": "Client B"}],
+  "messages": [
+    {"from": "a", "to": "db", "label": "read x = 1"},
+    {"from": "b", "to": "db", "label": "read x = 1"},
+    {"from": "a", "to": "db", "label": "write x = 2"},
+    {"from": "b", "to": "db", "label": "write x = 2"},
+    {"over": ["a", "db"], "note": "the update from A is lost"}
+  ]
+}
+```
+
+- Do not put Mermaid in the note: `notes.html` and many previews show it as code.
 
 If you can view images, render the SVG and look at it before saving. Check every arrow against the text: a wrong arrow is worse than no diagram.
 
@@ -113,14 +131,14 @@ python3 "$SKILL/scripts/notes.py" save --dir DIR --title "TITLE" --blog "BLOG" -
   --author "AUTHOR" --published YYYY-MM-DD --tags "tag-one,tag-two" --body body.md --lang en
 ```
 
-`--lang` sets the table headings: `en` or `pl`. Add `--date YYYY-MM-DD` if the user's date differs from this machine's. The script writes the note, sets the created and updated dates and rebuilds `index.md`. Quote titles for the shell safely: they come from the page, so use single quotes or a variable, never text the shell would expand.
+`--lang` sets the table headings: `en` or `pl`. Add `--date YYYY-MM-DD` if the user's date differs from this machine's. The script writes the note, sets the created and updated dates and rebuilds `index.md` and `notes.html`. Quote titles for the shell safely: they come from the page, so use single quotes or a variable, never text the shell would expand.
 
 If it stops with an error, fix the cause. Do not write the note by hand to get around it.
 
 ### 6. Report
 
-Two or three lines: the one-sentence takeaway, the tags, and the path to the note. If this session's files do not reach the user's disk (a chat or cloud sandbox), hand over the note, its SVG and `index.md` as files.
+Two or three lines: the one-sentence takeaway, the tags, and the path to the note. If this session's files do not reach the user's disk (a chat or cloud sandbox), hand over **`notes.html`** first: a lone `.md` file shows no diagram, because the SVG is a separate file. Add the whole folder as a ZIP if they keep notes in Obsidian or a repository. If you can publish a private page, publishing `notes.html` as it is also works on a phone.
 
 ## Where the notes open
 
-Plain Markdown with YAML frontmatter and relative links: works in Obsidian (tags and properties are picked up), VS Code and GitHub. Notion imports the Markdown, but the SVG must be uploaded separately.
+`notes.html` opens in any browser, offline, on a phone too. The `.md` files are plain Markdown with YAML frontmatter and relative links: works in Obsidian (tags and properties are picked up), VS Code and GitHub. Notion imports the Markdown, but the SVG must be uploaded separately.

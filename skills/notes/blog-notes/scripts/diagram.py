@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw a flow diagram as a standalone SVG in a technical-drawing style.
+"""Draw a flow or sequence diagram as a standalone SVG in a technical-drawing style.
 
     python3 diagram.py spec.json out.svg [--theme blueprint|paper]
 
@@ -13,7 +13,16 @@ Spec (JSON):
   "edges": [{"from": "a", "to": "b", "label": "POST", "dashed": false}]
 }
 kind: box (default), store (data at rest), external (outside the system),
-accent (the one thing to look at). Standard library only.
+accent (the one thing to look at).
+
+For messages between a few parties, in time order:
+{
+  "type": "sequence", "title": "...", "source": "...", "date": "...",
+  "actors": [{"id": "a", "label": "Client", "note": "small text"}],
+  "messages": [{"from": "a", "to": "b", "label": "POST", "dashed": false},
+               {"over": ["a", "b"], "note": "what is now true"}]
+}
+Standard library only.
 """
 import argparse
 import json
@@ -35,6 +44,7 @@ NODE_CHARS, EDGE_CHARS = 21, 18
 NODE_W, PAD, MARGIN = 208, 14, 44
 LANE, GAP_END, SEP = 14, 16, 34
 MAX_NODES = 14
+MAX_ACTORS, MAX_MESSAGES, LANE_W = 5, 14, 128
 
 
 class SpecError(ValueError):
@@ -393,9 +403,124 @@ def draw_node(it, x, y, t):
     return out
 
 
+def sheet(spec, t, body_w, body_h, desc):
+    """Paper, grid, frame and title block. Returns (svg before, x offset, y offset, svg after)."""
+    # Title block, bottom right like on a real drawing sheet.
+    title = wrap(spec["title"], 38)
+    meta = [m for m in (*wrap(spec.get("source", ""), 46), str(spec.get("date", ""))) if m]
+    block_w = max([text_w(s, 14) for s in title] + [text_w(s, 11.5) for s in meta] + [180]) + 28
+    block_h = 18 * len(title) + 16 * len(meta) + 22
+    width = max(body_w + 2 * MARGIN, block_w + 2 * 16 + 20)
+    height = body_h + 2 * MARGIN + block_h + 4
+    top = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" '
+        f'height="{height:.0f}" role="img" aria-labelledby="t d" font-family="{FONT}">',
+        f'<title id="t">{escape(str(spec["title"]))}</title><desc id="d">{escape(desc)}</desc>',
+        f'<defs><pattern id="g1" width="16" height="16" patternUnits="userSpaceOnUse">'
+        f'<path d="M16 0H0V16" fill="none" stroke="{t["minor"]}"/></pattern>'
+        f'<pattern id="g2" width="80" height="80" patternUnits="userSpaceOnUse">'
+        f'<path d="M80 0H0V80" fill="none" stroke="{t["major"]}"/></pattern>'
+        f'<marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" '
+        f'orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="{t["line"]}"/></marker></defs>',
+        f'<rect width="100%" height="100%" fill="{t["bg"]}"/><rect width="100%" height="100%" fill="url(#g1)"/>'
+        f'<rect width="100%" height="100%" fill="url(#g2)"/>',
+        f'<rect x="16" y="16" width="{width - 32:.0f}" height="{height - 32:.0f}" fill="none" '
+        f'stroke="{t["line"]}" stroke-width="1.5"/>',
+    ]
+    bx, by = width - 16 - block_w, height - 16 - block_h
+    out = [f'<rect x="{bx:.1f}" y="{by:.1f}" width="{block_w:.1f}" height="{block_h}" fill="{t["fill"]}" '
+           f'stroke="{t["line"]}" stroke-width="1.5"/>']
+    y = by + 23
+    for line in title:
+        out.append(text(bx + 14, y, line, 14, t["text"], "start", 600))
+        y += 18
+    for line in meta:
+        out.append(text(bx + 14, y, line, 11.5, t["muted"], "start"))
+        y += 16
+    return top, (width - body_w) / 2, MARGIN, out
+
+
+def validate_sequence(spec):
+    if not str(spec.get("title", "")).strip():
+        raise SpecError("spec needs a title")
+    actors, messages = spec.get("actors") or [], spec.get("messages") or []
+    ids = [a.get("id") for a in actors]
+    if not 2 <= len(actors) <= MAX_ACTORS:
+        raise SpecError(f"a sequence needs 2 to {MAX_ACTORS} actors")
+    if None in ids or len(set(ids)) != len(ids):
+        raise SpecError("every actor needs its own id")
+    if not all(str(a.get("label", "")).strip() for a in actors):
+        raise SpecError("every actor needs a label")
+    if not 1 <= len(messages) <= MAX_MESSAGES:
+        raise SpecError(f"a sequence needs 1 to {MAX_MESSAGES} messages")
+    for m in messages:
+        ends = m.get("over") if "note" in m else [m.get("from"), m.get("to")]
+        if not ends or not isinstance(ends, list) or any(e not in ids for e in ends):
+            raise SpecError(f"message {m}: unknown actor")
+        if not str(m.get("note") or m.get("label") or "").strip():
+            raise SpecError(f"message {m}: no text")
+        if "note" not in m and ends[0] == ends[1]:
+            raise SpecError(f"message {m}: for something one actor does, use a note over it")
+    return actors, messages
+
+
+def render_sequence(spec, t):
+    actors, messages = validate_sequence(spec)
+    lane = {a["id"]: LANE_W * (n + 0.5) for n, a in enumerate(actors)}
+    boxes = [(wrap(a["label"], 13), wrap(a.get("note", ""), 15)) for a in actors]
+    head = max(20 + 16 * len(lab) + 14 * len(note) for lab, note in boxes)
+    body, y = [], head + 14
+    for m in messages:
+        xs = [lane[i] for i in (m["over"] if "note" in m else (m["from"], m["to"]))]
+        left, right = min(xs), max(xs)
+        if "note" in m:
+            left, right = left - LANE_W / 2 + 6, right + LANE_W / 2 - 6
+            lines = wrap(m["note"], int((right - left - 12) / (EDGE_SIZE * 0.61)))
+            h = 15 * len(lines) + 10
+            body.append(("note", left, y, right - left, h, lines))
+            y += h + 14
+        else:
+            lines = wrap(m["label"], int((right - left - 10) / (EDGE_SIZE * 0.61)))
+            y += 15 * len(lines) + 4
+            body.append(("line", xs[0], y, xs[1], m.get("dashed"), lines))
+            y += 18
+    desc = "; ".join(m.get("note") or f'{m["from"]} -> {m["to"]} ({m["label"]})' for m in messages)
+    top, dx, dy, bottom = sheet(spec, t, LANE_W * len(actors), y, desc)
+    out = []
+    for a, (lab, note) in zip(actors, boxes):
+        x = lane[a["id"]] + dx
+        out.append(f'<path d="M{x:.1f} {dy + head:.1f}V{dy + y:.1f}" stroke="{t["muted"]}" stroke-dasharray="3 5"/>')
+        out.append(f'<rect x="{x - LANE_W / 2 + 6:.1f}" y="{dy:.1f}" width="{LANE_W - 12}" height="{head}" '
+                   f'fill="{t["fill"]}" stroke="{t["line"]}" stroke-width="1.5"/>')
+        base = dy + (head - 16 * len(lab) - 14 * len(note)) / 2 + 12
+        out += [text(x, base + 16 * i, line, 13, t["text"], weight=600) for i, line in enumerate(lab)]
+        base += 16 * len(lab)
+        out += [text(x, base + 14 * i, line, EDGE_SIZE, t["muted"]) for i, line in enumerate(note)]
+    for kind, x, my, a, b, lines in body:
+        my += dy
+        if kind == "note":
+            out.append(f'<rect x="{x + dx:.1f}" y="{my:.1f}" width="{a:.1f}" height="{b}" fill="{t["fill"]}" '
+                       f'stroke="{t["accent"]}" stroke-width="1.5"/>')
+            out += [text(x + dx + a / 2, my + 17 + 15 * i, line, EDGE_SIZE, t["text"]) for i, line in enumerate(lines)]
+            continue
+        dash = ' stroke-dasharray="5 4"' if b else ""
+        out.append(f'<path d="M{x + dx:.1f} {my:.1f}H{a + dx:.1f}" fill="none" stroke="{t["line"]}" '
+                   f'stroke-width="1.5"{dash} marker-end="url(#a)"/>')
+        mid, w = (x + a) / 2 + dx, max(text_w(line, EDGE_SIZE) for line in lines) + 6
+        up = my - 15 * len(lines) - 4
+        out.append(f'<rect x="{mid - w / 2:.1f}" y="{up:.1f}" width="{w:.1f}" height="{15 * len(lines)}" '
+                   f'fill="{t["bg"]}"/>')
+        out += [text(mid, up + 12 + 15 * i, line, EDGE_SIZE, t["text"]) for i, line in enumerate(lines)]
+    return "\n".join(top + out + bottom + ["</svg>"]) + "\n"
+
+
 def render(spec, theme="blueprint"):
-    nodes, edges = validate(spec)
     t = THEMES[theme]
+    if isinstance(spec, dict) and spec.get("type", "flow") not in ("flow", "sequence"):
+        raise SpecError("type must be flow or sequence")
+    if isinstance(spec, dict) and spec.get("type") == "sequence":
+        return render_sequence(spec, t)
+    nodes, edges = validate(spec)
     direction = spec.get("direction", "auto")
     if direction == "auto":
         depth = max(rank_nodes([n["id"] for n in nodes], edges)[0].values()) + 1
@@ -414,35 +539,14 @@ def render(spec, theme="blueprint"):
     x0, y0 = min(p[0] for p in corners), min(p[1] for p in corners)
     body_w, body_h = max(p[0] for p in corners) - x0, max(p[1] for p in corners) - y0
 
-    # Title block, bottom right like on a real drawing sheet.
-    title = wrap(spec["title"], 38)
-    meta = [m for m in (*wrap(spec.get("source", ""), 46), str(spec.get("date", ""))) if m]
-    block_w = max([text_w(s, 14) for s in title] + [text_w(s, 11.5) for s in meta] + [180]) + 28
-    block_h = 18 * len(title) + 16 * len(meta) + 22
-    width = max(body_w + 2 * MARGIN, block_w + 2 * 16 + 20)
-    height = body_h + 2 * MARGIN + block_h + 4
-    dx, dy = (width - body_w) / 2 - x0, MARGIN - y0
-
     def at(c, m):
         x, y = swap(c, m)
         return x + dx, y + dy
 
     desc = "; ".join(f'{e["from"]} -> {e["to"]}' + (f' ({e["label"]})' if e.get("label") else "") for e in edges)
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" '
-        f'height="{height:.0f}" role="img" aria-labelledby="t d" font-family="{FONT}">',
-        f'<title id="t">{escape(str(spec["title"]))}</title><desc id="d">{escape(desc)}</desc>',
-        f'<defs><pattern id="g1" width="16" height="16" patternUnits="userSpaceOnUse">'
-        f'<path d="M16 0H0V16" fill="none" stroke="{t["minor"]}"/></pattern>'
-        f'<pattern id="g2" width="80" height="80" patternUnits="userSpaceOnUse">'
-        f'<path d="M80 0H0V80" fill="none" stroke="{t["major"]}"/></pattern>'
-        f'<marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" '
-        f'orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="{t["line"]}"/></marker></defs>',
-        f'<rect width="100%" height="100%" fill="{t["bg"]}"/><rect width="100%" height="100%" fill="url(#g1)"/>'
-        f'<rect width="100%" height="100%" fill="url(#g2)"/>',
-        f'<rect x="16" y="16" width="{width - 32:.0f}" height="{height - 32:.0f}" fill="none" '
-        f'stroke="{t["line"]}" stroke-width="1.5"/>',
-    ]
+    top, dx, dy, bottom = sheet(spec, t, body_w, body_h, desc)
+    dx, dy = dx - x0, dy - y0
+    out = []
     for k, path in enumerate(paths):
         pts = [at(*p) for p in path]
         if k in back:
@@ -459,21 +563,11 @@ def render(spec, theme="blueprint"):
                        f'height="{it.h}" fill="{t["bg"]}"/>')
             for i, line in enumerate(it.label):
                 out.append(text(x, y - it.h / 2 + 14 + 15 * i, line, EDGE_SIZE, t["muted"]))
-    bx, by = width - 16 - block_w, height - 16 - block_h
-    out.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{block_w:.1f}" height="{block_h}" fill="{t["fill"]}" '
-               f'stroke="{t["line"]}" stroke-width="1.5"/>')
-    y = by + 23
-    for line in title:
-        out.append(text(bx + 14, y, line, 14, t["text"], "start", 600))
-        y += 18
-    for line in meta:
-        out.append(text(bx + 14, y, line, 11.5, t["muted"], "start"))
-        y += 16
-    return "\n".join(out + ["</svg>"]) + "\n"
+    return "\n".join(top + out + bottom + ["</svg>"]) + "\n"
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Draw a flow diagram as SVG.")
+    ap = argparse.ArgumentParser(description="Draw a flow or sequence diagram as SVG.")
     ap.add_argument("spec")
     ap.add_argument("out")
     ap.add_argument("--theme", choices=THEMES, default="blueprint")

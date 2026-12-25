@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "skills/notes/blog-notes/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import diagram  # noqa: E402
+import page  # noqa: E402
 
 URL = "https://www.example.com/posts/wal/"
 
@@ -81,6 +82,52 @@ class Notes(unittest.TestCase):
         self.save(url="javascript:alert(1)", ok=False)
 
 
+    def test_page_holds_diagram_and_own_notes(self):
+        (self.dir / "diagrams").mkdir(parents=True)
+        (self.dir / "diagrams/d.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="700"/>')
+        self.body.write_text("![Flow](diagrams/d.svg)\n\nText")
+        self.save()
+        out = self.dir / "notes.html"
+        text = out.read_text()
+        self.assertIn('alt="Flow"', text)
+        self.assertIn("data:image/svg+xml;base64,", text)
+        self.assertNotIn("diagrams/d.svg", text)
+        self.assertNotIn("My notes", text)
+        self.note().write_text(self.note().read_text() + "my thought\n")
+        self.run_cli("index")
+        self.assertIn("<p>my thought</p>", out.read_text())
+        out.write_text("mine")
+        self.run_cli("index", ok=False)
+        self.assertEqual(out.read_text(), "mine")
+
+
+class Page(unittest.TestCase):
+    def html(self, text):
+        return page.render(text, pathlib.Path("/nonexistent"))
+
+    def test_markdown(self):
+        for text, want in {
+            "## A `b`": "<h3>A <code>b</code></h3>",
+            "a **b** *c* snake_case_name 2 * 3 * 4": "<p>a <strong>b</strong> <em>c</em> snake_case_name 2 * 3 * 4</p>",
+            "- a\n  more\n  - b\n- c": "<ul><li>a more<ul><li>b</li></ul></li><li>c</li></ul>",
+            "1. a\n2. b": "<ol><li>a</li><li>b</li></ol>",
+            "> **x** y": "<blockquote><p><strong>x</strong> y</p></blockquote>",
+            "[a \\[b\\]](https://e.com/?a=1&b=2)": '<p><a href="https://e.com/?a=1&amp;b=2">a [b]</a></p>',
+            "```js\n<a> **b**\n```": "<pre><code>&lt;a&gt; **b**</code></pre>",
+        }.items():
+            with self.subTest(text):
+                self.assertEqual(self.html(text), want)
+        table = self.html("intro\n| a | b |\n|---|---|\n| x \\| y | `z` |")
+        self.assertIn("<p>intro</p>", table)
+        self.assertIn("<td>x | y</td><td><code>z</code></td>", table)
+
+    def test_article_text_cannot_become_markup(self):
+        out = self.html('<script>alert(1)</script> <img src=x onerror=1> [x](javascript:alert(1)) '
+                        '[y](https://e.com/"onclick="1)\n\n![p](../../etc/passwd)')
+        for bad in ("<script", "<img", "javascript:alert(1)\"", 'com/"onclick'):
+            self.assertNotIn(bad, out)
+
+
 class Diagram(unittest.TestCase):
     def spec(self, edges, **extra):
         ids = list(dict.fromkeys(i for e in edges for i in e[:2]))
@@ -113,6 +160,18 @@ class Diagram(unittest.TestCase):
             place = {id(x): n for n, x in enumerate(low)}
             ends = [place[id(d)] for x in up for d in sorted(x.downs, key=lambda d: place[id(d)])]
             self.assertEqual(ends, sorted(ends))
+
+    def test_sequence(self):
+        spec = {"type": "sequence", "title": "T", "actors": [{"id": i, "label": f"Actor {i}"} for i in "abc"],
+                "messages": [{"from": "a", "to": "c", "label": "x < y"}, {"from": "c", "to": "b", "label": "z", "dashed": True},
+                             {"over": ["a", "b"], "note": "done"}]}
+        root = ET.fromstring(diagram.render(spec))
+        arrows = [p for p in root.iter("{http://www.w3.org/2000/svg}path") if p.get("marker-end")]
+        self.assertEqual(len(arrows), 2)
+        for message in ({"from": "a", "to": "zz", "label": "x"}, {"from": "a", "to": "a", "label": "x"},
+                        {"from": "a", "to": "b"}, {"over": [], "note": "x"}):
+            with self.assertRaises(diagram.SpecError):
+                diagram.render({**spec, "messages": [message]})
 
     def test_rejects_bad_specs(self):
         good = self.spec([("a", "b")])
